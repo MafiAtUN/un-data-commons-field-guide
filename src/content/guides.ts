@@ -44,6 +44,13 @@ export const GUIDES: readonly GuidePage[] = [
     time: '5 min',
   },
   {
+    path: '/guides/copilot/',
+    title: 'Build a UN data agent in Copilot',
+    description: 'A Microsoft 365 Copilot agent, built with no code, that prepares SDG country briefs, tests hypotheses across countries, writes evidence reports and fact-checks drafts, using official UN statistics only.',
+    group: 'Using the platform',
+    time: '15 min',
+  },
+  {
     path: '/guides/catalogue/',
     title: 'The catalogue',
     description: 'All 16 collections in the UN System Data Commons, with indicator counts read live from the graph.',

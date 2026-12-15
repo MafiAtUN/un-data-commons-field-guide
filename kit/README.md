@@ -9,6 +9,7 @@ number, check them, handle gaps honestly, and turn them into charts and briefing
 | `instructions/un-data-rules.md` | The house rules: ten lines that change every answer | Your assistant's standing instructions |
 | `skills/` and `dist/*.zip` | Four skills: retrieval, quality control, gaps, briefing | Claude and ChatGPT (upload the zip); VS Code (`.github/skills/`) |
 | `copilot-agent/` | A ready-made Copilot agent: the server, five tools, the house rules, starters | Microsoft 365 Copilot (Agents Toolkit) |
+| `copilot-builder/`, `skills/un-country-brief/` and `skills/un-hypothesis-report/` | A no-code Copilot agent for SDG country briefs, hypothesis tests, evidence reports and fact-checks: its instructions and the two skills it follows | Microsoft 365 Copilot (Agent Builder) |
 | `copilot-studio/agent.md` | The same agent built in Copilot Studio, where the tenant allows it | Microsoft 365 Copilot |
 | `vscode/` | `.vscode/mcp.json`, Copilot instructions and the skills | Any folder you open in VS Code |
 | `prompts/` | Every prompt from the five videos, numbered as on screen | Copy and paste |
@@ -53,6 +54,13 @@ Menus as of October 2026. They change, so if a label differs, look for the neare
   Copilot licence and permission to upload custom apps. Copilot asks you to confirm each call to
   the server. Copilot Studio is the other route ([`copilot-studio/agent.md`](copilot-studio/agent.md)),
   but in the UN Secretariat tenant it would not attach the server.
+- **A UN data agent, with no code:** once the agent above is installed, build your own in
+  Copilot's Agent Builder: the instructions in
+  [`copilot-builder/instructions.txt`](copilot-builder/instructions.txt), the UN Data Commons
+  agent, `dist/un-country-brief.zip` and `dist/un-hypothesis-report.zip` under Agents & Skills,
+  and Knowledge switched off. The
+  field guide's [Copilot page](https://mafiatun.github.io/un-data-commons-field-guide/guides/copilot/)
+  walks through it click by click, with what it returned (December 2026).
 - **GitHub Copilot in VS Code:** copy the `vscode/` folder's contents into your project, open
   `.vscode/mcp.json`, click **Start**, and use Copilot Chat in Agent mode.
 

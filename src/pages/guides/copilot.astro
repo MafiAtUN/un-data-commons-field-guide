@@ -1,0 +1,493 @@
+---
+import GuideLayout from '../../layouts/GuideLayout.astro';
+import { url } from '../../lib/paths';
+import briefSkill from '../../../kit/skills/un-country-brief/SKILL.md?raw';
+import testSkill from '../../../kit/skills/un-hypothesis-report/SKILL.md?raw';
+import instructions from '../../../kit/copilot-builder/instructions.txt?raw';
+import {
+  STARTERS, CONVERSATION, BRIEF, STATUS, RUN, KNOWLEDGE_OFF, GUARDS, HYPOTHESIS, AFRICA_PAIRS, REPORT, FACT_CHECK,
+} from '../../content/copilot';
+
+/**
+ * A Microsoft 365 Copilot agent for UN data work, built in the browser:
+ * country briefs, hypothesis tests, evidence reports and fact-checks.
+ *
+ * Three parts, and the page is organised around them: the UN Data Commons MCP
+ * server (the data), two skills (the method) and the agent (the instructions
+ * and the starters). Every click was made in the UN Secretariat tenant on
+ * 15 December 2026, and the results under "What it gave" are what Copilot
+ * returned that day, checked against the server.
+ */
+const SKILLS = [
+  { name: 'un-country-brief', zip: url('/kit/un-country-brief.zip'), size: '3 KB', job: 'country briefs, SDG status, questions about the figures, statements', text: briefSkill },
+  { name: 'un-hypothesis-report', zip: url('/kit/un-hypothesis-report.zip'), size: '4 KB', job: 'hypothesis tests, evidence reports, fact-checks', text: testSkill },
+] as const;
+const REPO = 'https://github.com/MafiAtUN/un-data-commons-field-guide/tree/main/kit';
+const KIT_AGENT = `${REPO}/copilot-agent`;
+const name = 'UN Data Analyst';
+const description =
+  'Country briefs, SDG progress, hypothesis tests, evidence reports and fact-checks from official UN statistics (UN Data Commons), with the year and source of every number.';
+const minus = (x: number, digits: number) => x.toFixed(digits).replace('-', '−');
+const pairs = [...AFRICA_PAIRS].sort((a, b) => a.name.localeCompare(b.name, 'en'));
+
+const PARTS = [
+  {
+    label: 'The data',
+    title: 'The UN Data Commons agent',
+    body: 'Connects Copilot to the MCP server of the UN System Data Commons (data.un.org): official statistics from the UN system, live, with the agency behind every number. Installed once, then reused by every agent you build.',
+    tone: 'text-accent-aqua-ink',
+  },
+  {
+    label: 'The method',
+    title: 'Two skills',
+    body: 'Text files that say how your office does the job: which indicators make a brief, how to judge progress towards 2030, how to test a hypothesis and write it up, how a claim is checked. Copilot reads the one that fits the request.',
+    tone: 'text-accent-violet-ink',
+  },
+  {
+    label: 'The assistant',
+    title: 'Your agent',
+    body: 'Made in Copilot’s Agent Builder with no code: a name, standing instructions, the two parts above, and the prompts your colleagues will click. Private to you until you share it.',
+    tone: 'text-accent-blue-ink',
+  },
+] as const;
+---
+<GuideLayout path="/guides/copilot/">
+  <article class="space-y-14">
+    <header class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:items-end">
+      <div>
+        <p class="text-meta font-semibold text-ink-muted">Microsoft 365 Copilot · MCP · skills · no code</p>
+        <h1 class="mt-3 font-display text-h1 font-semibold text-ink-primary sm:text-display" data-pagefind-meta="title">
+          Build a UN data agent in Copilot.
+        </h1>
+        <p class="mt-4 max-w-measure text-lead text-ink-secondary">
+          A country brief, a hypothesis tested across 54 countries, an evidence report and a fact-check, from official UN
+          statistics, in one conversation, with the year and source of every number. You build it in the browser in about
+          fifteen minutes, and you can change everything it does.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="#build" class="inline-flex h-12 items-center rounded-xl bg-volt px-5 text-body font-semibold text-on-volt">Build it in six steps</a>
+          <a href="#guards" class="inline-flex h-12 items-center rounded-xl border border-field bg-surface-1 px-5 text-body font-semibold text-ink-primary hover:bg-surface-2">
+            How it keeps to UN data
+          </a>
+        </div>
+        <p class="mt-3 text-meta text-ink-muted">Built and run in the UN Secretariat tenant on 15 December 2026. Menus change; look for the nearest label.</p>
+      </div>
+      <figure class="rounded-2xl border border-hairline bg-surface-1 p-5">
+        <figcaption class="text-label font-semibold uppercase tracking-[0.06em] text-ink-muted">What one conversation does</figcaption>
+        <ol class="mt-3 space-y-3 text-body text-ink-secondary">
+          {CONVERSATION.map((step, i) => (
+            <li class="grid grid-cols-[1.75rem_1fr] gap-2">
+              <span class="flex size-7 items-center justify-center rounded-full bg-surface-2 text-meta font-semibold text-ink-primary tnum">{i + 1}</span>
+              <span><strong class="font-semibold text-ink-primary">{/[?.!]$/.test(step.title) ? step.title : `${step.title}.`}</strong> {step.short}</span>
+            </li>
+          ))}
+        </ol>
+      </figure>
+    </header>
+
+    <section aria-labelledby="parts">
+      <h2 id="parts" class="font-display text-h2 font-semibold text-ink-primary">Three parts, each with one job</h2>
+      <p class="mt-2 max-w-measure text-body text-ink-secondary">
+        Keep them apart and each stays simple. The data can be checked without the method, the method can be read without
+        the data, and one person can install the data part for a whole team.
+      </p>
+      <ol class="mt-5 grid gap-4 md:grid-cols-3">
+        {PARTS.map((part, i) => (
+          <li class="flex flex-col rounded-2xl border border-hairline bg-surface-1 p-5">
+            <span class={`text-meta font-semibold ${part.tone}`}>{i + 1} · {part.label}</span>
+            <span class="mt-1.5 text-body font-semibold text-ink-primary">{part.title}</span>
+            <span class="mt-2 text-meta leading-relaxed text-ink-muted">{part.body}</span>
+          </li>
+        ))}
+      </ol>
+      <figure class="mt-4 overflow-x-auto rounded-2xl border border-hairline bg-code px-5 py-4" aria-label="How a question flows">
+        <p class="whitespace-nowrap font-mono text-meta text-ink-primary">
+          You <span aria-hidden="true">→</span> <span class="text-accent-blue-ink">your agent</span> (reads a <span class="text-accent-violet-ink">skill</span>)
+          <span aria-hidden="true">→</span> <span class="text-accent-aqua-ink">UN Data Commons agent</span> <span aria-hidden="true">→</span> MCP server
+          <span aria-hidden="true">→</span> data.un.org
+        </p>
+        <figcaption class="mt-2 text-meta text-ink-muted">Each call to the server shows a Confirm card first, with what it will fetch. Nothing is fetched until you click.</figcaption>
+      </figure>
+    </section>
+
+    <section aria-labelledby="guards">
+      <h2 id="guards" class="font-display text-h2 font-semibold text-ink-primary">How it keeps to UN data</h2>
+      <p class="mt-2 max-w-measure text-body text-ink-secondary">
+        An AI assistant drafts fast, and it can also invent a number or take one from a page nobody checked. This agent
+        is built so that neither happens unseen: each risk has a rule that stops it, and something on screen that shows the
+        rule held.
+      </p>
+      <div class="mt-5 overflow-x-auto rounded-2xl border border-hairline" role="region" aria-label="Risks, the rules that stop them, and where you see them" tabindex="0">
+        <table class="w-full text-left text-meta">
+          <thead class="bg-surface-2 text-label font-semibold uppercase tracking-[0.06em] text-ink-muted">
+            <tr><th class="px-4 py-2">The risk</th><th class="px-4 py-2">What stops it</th><th class="px-4 py-2">Where you see it</th></tr>
+          </thead>
+          <tbody class="align-top text-ink-secondary">
+            {GUARDS.map((g) => (
+              <tr class="border-t border-hairline">
+                <td class="px-4 py-3 font-semibold text-ink-primary">{g.risk}</td>
+                <td class="px-4 py-3 leading-relaxed">{g.guard}</td>
+                <td class="px-4 py-3 leading-relaxed">{g.see}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-3 max-w-measure text-meta text-ink-muted">
+        The rules live in the agent’s instructions (step 3) and in the skills (step 4); the switches are in step 5. The
+        server answers with the agency and database behind every value, so a source is never the assistant’s guess.
+      </p>
+    </section>
+
+    <section aria-labelledby="before">
+      <h2 id="before" class="font-display text-h2 font-semibold text-ink-primary">Before you start</h2>
+      <ul class="mt-4 grid gap-3 md:grid-cols-3">
+        <li class="rounded-2xl border border-hairline bg-surface-1 p-5">
+          <span class="block text-body font-semibold text-ink-primary">A Microsoft 365 Copilot licence</span>
+          <span class="mt-1.5 block text-meta leading-relaxed text-ink-muted">You can tell: Copilot shows <em>Agents</em> and <em>Plugins</em> in its left menu at m365.cloud.microsoft.</span>
+        </li>
+        <li class="rounded-2xl border border-hairline bg-surface-1 p-5">
+          <span class="block text-body font-semibold text-ink-primary">The UN Data Commons agent</span>
+          <span class="mt-1.5 block text-meta leading-relaxed text-ink-muted">It should be under <em>Plugins › Added</em>. If it isn’t, step 1 says how to get it.</span>
+        </li>
+        <li class="rounded-2xl border border-hairline bg-surface-1 p-5">
+          <span class="block text-body font-semibold text-ink-primary">The two skill files</span>
+          <span class="mt-1.5 block text-meta leading-relaxed text-ink-muted">
+            {SKILLS.map((k, i) => (<><a class="link" href={k.zip} download>{k.name}.zip</a> ({k.size}){i === 0 ? ' and ' : '. '}</>))}
+            Keep them zipped: Copilot takes the zip as it is.
+          </span>
+        </li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="build">
+      <h2 id="build" class="font-display text-h2 font-semibold text-ink-primary">Build it in six steps</h2>
+      <ol class="mt-5 space-y-5">
+        <li class="rounded-2xl border border-hairline bg-surface-1 p-5 sm:p-6">
+          <h3 class="font-display text-title font-semibold text-ink-primary">1. Get the UN Data Commons agent <span class="text-meta font-normal text-ink-muted">(the data, once)</span></h3>
+          <p class="mt-2 text-body text-ink-secondary">
+            This is the part that talks to the MCP server. Copilot’s Agent Builder cannot add an MCP server itself, so the
+            server comes in through a small agent made with the Microsoft 365 Agents Toolkit. You need it once; every agent
+            you build afterwards reuses it. Three ways to get it:
+          </p>
+          <ul class="mt-3 space-y-2 text-body text-ink-secondary">
+            <li><strong class="font-semibold text-ink-primary">A colleague shares it with you.</strong> Whoever installed it opens Agents, the <em>…</em> beside it, then <em>Share agent</em>, and adds you.</li>
+            <li><strong class="font-semibold text-ink-primary">You install it yourself.</strong> Open the <a class="link" href={KIT_AGENT} target="_blank" rel="noreferrer noopener">copilot-agent folder of the kit</a> in VS Code with the Agents Toolkit, sign in, then <em>Provision</em>. It needs permission to upload custom apps.</li>
+            <li><strong class="font-semibold text-ink-primary">Your ICT team publishes it</strong> for everyone in your entity, after their review.</li>
+          </ul>
+          <p class="mt-3 text-meta text-ink-muted">The server is <code class="font-mono">https://unsd-datacommons.gcp.un-icc.cloud/mcp</code>: public, read-only, no key. <a class="link" href={url('/guides/mcp/')}>What each of its tools does</a>.</p>
+        </li>
+
+        <li class="rounded-2xl border border-hairline bg-surface-1 p-5 sm:p-6">
+          <h3 class="font-display text-title font-semibold text-ink-primary">2. Open Agent Builder</h3>
+          <p class="mt-2 text-body text-ink-secondary">
+            In Copilot, choose <em>Agents</em> › <em>New agent</em>. The builder offers to interview you; choose <em>Skip</em> to go
+            straight to the form, which is easier to follow and to repeat.
+          </p>
+        </li>
+
+        <li class="rounded-2xl border border-hairline bg-surface-1 p-5 sm:p-6">
+          <h3 class="font-display text-title font-semibold text-ink-primary">3. Name it and give it its rules</h3>
+          <p class="mt-2 text-body text-ink-secondary">Click the pencil beside <em>New Agent</em> for the name, then fill in the description and the instructions.</p>
+          <dl class="mt-4 grid gap-3">
+            <div class="copy-block">
+              <dt class="text-label font-semibold uppercase tracking-[0.06em] text-ink-muted">Name</dt>
+              <dd class="flex items-center justify-between gap-3 rounded-xl border border-hairline bg-code py-1.5 pl-4 pr-1.5">
+                <code class="font-mono text-meta text-ink-primary" data-copy-source>{name}</code>
+                <button type="button" data-copy class="rounded-lg border border-field bg-surface-1 px-3 py-1.5 text-meta font-semibold text-ink-secondary hover:text-ink-primary">Copy</button>
+              </dd>
+            </div>
+            <div class="copy-block">
+              <dt class="text-label font-semibold uppercase tracking-[0.06em] text-ink-muted">Description</dt>
+              <dd class="flex items-center justify-between gap-3 rounded-xl border border-hairline bg-code py-1.5 pl-4 pr-1.5">
+                <code class="font-mono text-meta text-ink-primary" data-copy-source>{description}</code>
+                <button type="button" data-copy class="shrink-0 rounded-lg border border-field bg-surface-1 px-3 py-1.5 text-meta font-semibold text-ink-secondary hover:text-ink-primary">Copy</button>
+              </dd>
+            </div>
+            <div class="copy-block">
+              <dt class="text-label font-semibold uppercase tracking-[0.06em] text-ink-muted">Instructions</dt>
+              <dd class="overflow-hidden rounded-xl border border-hairline bg-code">
+                <div class="flex items-center justify-between gap-3 border-b border-hairline py-1 pl-4 pr-2">
+                  <span class="text-label text-ink-muted">{instructions.length.toLocaleString('en')} of 8,000 characters</span>
+                  <button type="button" data-copy class="rounded-md px-2.5 py-1 text-meta font-medium text-ink-secondary hover:bg-surface-2 hover:text-ink-primary">Copy</button>
+                </div>
+                <pre tabindex="0" class="max-h-80 overflow-auto whitespace-pre-wrap px-4 py-3 font-mono text-meta leading-relaxed text-ink-primary focus-visible:outline-offset-[-2px]"><code data-copy-source>{instructions.trim()}</code></pre>
+              </dd>
+            </div>
+          </dl>
+          <p class="mt-3 text-meta text-ink-muted">Instructions are the rules for every reply. The skills, next, are the method for each kind of job.</p>
+        </li>
+
+        <li class="rounded-2xl border border-hairline bg-surface-1 p-5 sm:p-6">
+          <h3 class="font-display text-title font-semibold text-ink-primary">4. Add the data and the method</h3>
+          <p class="mt-2 text-body text-ink-secondary">All three go under <em>Agents &amp; Skills</em>.</p>
+          <ul class="mt-3 space-y-2 text-body text-ink-secondary">
+            <li><strong class="font-semibold text-ink-primary">The data:</strong> <em>Add</em> › <em>Browse</em> › <em>UN Data Commons</em> › <em>Add</em>.</li>
+            {SKILLS.map((k) => (
+              <li><strong class="font-semibold text-ink-primary">The method, for {k.job}:</strong> <em>Add</em> › <em>Upload</em>, drop <a class="link" href={k.zip} download>{k.name}.zip</a>, then <em>Upload</em>. It appears as <code class="font-mono text-meta">{k.name}</code>.</li>
+            ))}
+          </ul>
+          <p class="mt-3 text-meta text-ink-muted">
+            Later, the <em>…</em> beside a skill offers <em>Edit</em>, <em>Download</em>, <em>Upload and replace</em> and <em>Remove</em>.
+            <em>Edit</em> changes the skill right there in Copilot.
+          </p>
+        </li>
+
+        <li class="rounded-2xl border border-hairline bg-surface-1 p-5 sm:p-6">
+          <h3 class="font-display text-title font-semibold text-ink-primary">5. Switch off what it shouldn’t read</h3>
+          <p class="mt-2 text-body text-ink-secondary">
+            Under <em>Knowledge</em>, switch off {KNOWLEDGE_OFF.map((k, i) => (<><em>{k}</em>{i < KNOWLEDGE_OFF.length - 2 ? ', ' : i === KNOWLEDGE_OFF.length - 2 ? ' and ' : ''}</>))}.
+            Every number should come from the UN Data Commons, never from a web page or from your mailbox, and a brief agent
+            has no business reading your email.
+          </p>
+        </li>
+
+        <li class="rounded-2xl border border-hairline bg-surface-1 p-5 sm:p-6">
+          <h3 class="font-display text-title font-semibold text-ink-primary">6. Add the starter prompts, then Create</h3>
+          <p class="mt-2 text-body text-ink-secondary">Under <em>Suggested prompts</em>, one row each. They become the buttons your colleagues see first.</p>
+          <div class="mt-4 overflow-x-auto rounded-xl border border-hairline" role="region" aria-label="Suggested prompts" tabindex="0">
+            <table class="w-full text-left text-meta">
+              <thead class="bg-surface-2 text-label font-semibold uppercase tracking-[0.06em] text-ink-muted">
+                <tr><th class="px-4 py-2">Title</th><th class="px-4 py-2">Message</th></tr>
+              </thead>
+              <tbody class="text-ink-secondary">
+                {STARTERS.map((s) => (
+                  <tr class="border-t border-hairline"><td class="whitespace-nowrap px-4 py-2.5 font-semibold text-ink-primary">{s.title}</td><td class="px-4 py-2.5">{s.message}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p class="mt-3 text-body text-ink-secondary">
+            Click <em>Create</em>. Copilot says the agent is <strong class="font-semibold text-ink-primary">private and only available to you</strong>, and offers <em>Start chat</em>.
+          </p>
+        </li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="use">
+      <h2 id="use" class="font-display text-h2 font-semibold text-ink-primary">Use it: from a brief to tested evidence</h2>
+      <p class="mt-2 max-w-measure text-body text-ink-secondary">
+        One conversation, six turns: the suggested prompts, in order. Swap Kenya for your country and the two indicators
+        for your own question; the skills work for any country and region the server covers.
+      </p>
+      <ol class="mt-5 space-y-3">
+        {CONVERSATION.map((step, i) => (
+          <li class="rounded-2xl border border-hairline bg-surface-1 p-5">
+            <p class="text-meta font-semibold text-ink-muted tnum">Turn {i + 1} · {step.title}</p>
+            <div class="mt-2 flex items-start justify-between gap-3 rounded-xl border border-hairline bg-code py-1.5 pl-4 pr-1.5">
+              <code class="py-1 font-mono text-meta leading-relaxed text-ink-primary" data-copy-source>{step.prompt}</code>
+              <button type="button" data-copy class="shrink-0 rounded-lg border border-field bg-surface-1 px-3 py-1.5 text-meta font-semibold text-ink-secondary hover:text-ink-primary">Copy</button>
+            </div>
+            <p class="mt-2 text-meta leading-relaxed text-ink-secondary"><strong class="font-semibold text-ink-primary">You should see:</strong> {step.expect}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section aria-labelledby="result">
+      <h2 id="result" class="font-display text-h2 font-semibold text-ink-primary">What it gave, on 15 December 2026</h2>
+      <p class="mt-2 max-w-measure text-body text-ink-secondary">{RUN.lead}</p>
+
+      <h3 class="mt-6 font-display text-title font-semibold text-ink-primary">The brief</h3>
+      <div class="mt-3 overflow-x-auto rounded-2xl border border-hairline" role="region" aria-label="Kenya: latest values in the brief" tabindex="0">
+        <table class="w-full text-left text-meta">
+          <thead class="bg-surface-2 text-label font-semibold uppercase tracking-[0.06em] text-ink-muted">
+            <tr>
+              <th class="px-4 py-2">SDG</th><th class="px-4 py-2">Indicator</th>
+              <th class="px-4 py-2 text-right">Latest</th><th class="px-4 py-2 text-right">Year</th>
+              <th class="px-4 py-2">2030 target</th>
+            </tr>
+          </thead>
+          <tbody class="text-ink-secondary">
+            {BRIEF.map((r) => (
+              <tr class="border-t border-hairline">
+                <td class="px-4 py-2.5 tnum text-ink-primary">{r.sdg}</td>
+                <td class="px-4 py-2.5">{r.indicator}</td>
+                <td class="whitespace-nowrap px-4 py-2.5 text-right font-semibold tnum text-ink-primary">{r.shown}</td>
+                <td class="px-4 py-2.5 text-right tnum">{r.year}</td>
+                <td class="px-4 py-2.5">{r.target ?? 'No numerical target'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="mt-8 font-display text-title font-semibold text-ink-primary">The hypothesis test</h3>
+      <p class="mt-2 max-w-measure text-body text-ink-secondary">
+        Two Confirm cards: the UN Data Commons agent fetched both indicators for every country in Africa, kept the 54
+        Member States, and ran the statistics in Python. Here is what Copilot reported.
+      </p>
+      <div class="mt-3 overflow-x-auto rounded-2xl border border-hairline" role="region" aria-label="The hypothesis test, as Copilot reported it" tabindex="0">
+        <table class="w-full text-left text-meta">
+          <tbody class="align-top text-ink-secondary">
+            <tr><th scope="row" class="w-48 bg-surface-2 px-4 py-2.5 font-semibold text-ink-primary">Hypothesis</th><td class="px-4 py-2.5">{HYPOTHESIS.hypothesis}</td></tr>
+            <tr class="border-t border-hairline"><th scope="row" class="bg-surface-2 px-4 py-2.5 font-semibold text-ink-primary">Null</th><td class="px-4 py-2.5">{HYPOTHESIS.nullHypothesis}</td></tr>
+            <tr class="border-t border-hairline"><th scope="row" class="bg-surface-2 px-4 py-2.5 font-semibold text-ink-primary">Driver</th><td class="px-4 py-2.5"><span class="tnum">{HYPOTHESIS.driver.sdg}</span> {HYPOTHESIS.driver.indicator}, {HYPOTHESIS.driver.unit}; each country’s latest year, <span class="tnum">{HYPOTHESIS.driver.years}</span></td></tr>
+            <tr class="border-t border-hairline"><th scope="row" class="bg-surface-2 px-4 py-2.5 font-semibold text-ink-primary">Outcome</th><td class="px-4 py-2.5"><span class="tnum">{HYPOTHESIS.outcome.sdg}</span> {HYPOTHESIS.outcome.indicator}, {HYPOTHESIS.outcome.unit}; <span class="tnum">{HYPOTHESIS.outcome.years}</span></td></tr>
+            <tr class="border-t border-hairline"><th scope="row" class="bg-surface-2 px-4 py-2.5 font-semibold text-ink-primary">Countries</th><td class="px-4 py-2.5 tnum">{HYPOTHESIS.n} UN Member States in {HYPOTHESIS.region}</td></tr>
+            <tr class="border-t border-hairline"><th scope="row" class="bg-surface-2 px-4 py-2.5 font-semibold text-ink-primary">Spearman’s rho</th><td class="px-4 py-2.5 tnum"><strong class="font-semibold text-ink-primary">{minus(HYPOTHESIS.rho, 3)}</strong>, p = {HYPOTHESIS.rhoP}</td></tr>
+            <tr class="border-t border-hairline"><th scope="row" class="bg-surface-2 px-4 py-2.5 font-semibold text-ink-primary">Pearson’s r</th><td class="px-4 py-2.5 tnum">{minus(HYPOTHESIS.r, 3)}, p = {HYPOTHESIS.rP}</td></tr>
+            <tr class="border-t border-hairline"><th scope="row" class="bg-surface-2 px-4 py-2.5 font-semibold text-ink-primary">Median maternal mortality</th><td class="px-4 py-2.5 tnum">{HYPOTHESIS.topThird.toFixed(1)} where skilled birth attendance is in the top third, {HYPOTHESIS.bottomThird.toFixed(1)} in the bottom third: {HYPOTHESIS.ratio.toFixed(1)} times higher</td></tr>
+            <tr class="border-t border-hairline"><th scope="row" class="bg-surface-2 px-4 py-2.5 font-semibold text-ink-primary">Verdict</th><td class="px-4 py-2.5"><strong class="font-semibold text-ink-primary">{HYPOTHESIS.verdict}</strong>, {HYPOTHESIS.strength.toLowerCase()}: the expected direction, p &lt; 0.05 and |rho| ≥ 0.5, by the rule in the skill.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="mt-3 grid gap-x-8 gap-y-1.5 text-meta leading-relaxed text-ink-secondary md:grid-cols-2">
+        {HYPOTHESIS.caveats.map((c) => <li class="flex gap-2"><span aria-hidden="true" class="text-ink-muted">–</span><span>{c}</span></li>)}
+      </ul>
+      <details class="mt-4 rounded-2xl border border-hairline bg-surface-1">
+        <summary class="cursor-pointer px-5 py-4 text-body font-semibold text-ink-primary">Check it yourself: the 54 values <span class="font-normal text-ink-muted">(as the server returned them)</span></summary>
+        <div class="max-h-[28rem] overflow-auto border-t border-hairline" role="region" aria-label="Skilled birth attendance and maternal mortality, 54 African countries" tabindex="0">
+          <table class="w-full text-left text-meta">
+            <thead class="sticky top-0 bg-surface-2 text-label font-semibold uppercase tracking-[0.06em] text-ink-muted">
+              <tr><th class="px-4 py-2">Country</th><th class="px-4 py-2 text-right">Births attended, %</th><th class="px-4 py-2 text-right">Year</th><th class="px-4 py-2 text-right">Maternal mortality, 2023</th></tr>
+            </thead>
+            <tbody class="text-ink-secondary">
+              {pairs.map((p) => (
+                <tr class="border-t border-hairline">
+                  <td class="px-4 py-2">{p.name}</td>
+                  <td class="px-4 py-2 text-right tnum">{p.attended}</td>
+                  <td class="px-4 py-2 text-right tnum">{p.attendedYear}</td>
+                  <td class="px-4 py-2 text-right tnum">{p.maternalMortality.toFixed(1)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="border-t border-hairline px-5 py-3 text-meta text-ink-muted">
+          Series <code class="font-mono">{HYPOTHESIS.driver.series}</code> and <code class="font-mono">{HYPOTHESIS.outcome.series}</code>.
+          The field guide’s own tests recompute rho, r and both medians from these values on every build.
+        </p>
+      </details>
+
+      <h3 class="mt-8 font-display text-title font-semibold text-ink-primary">The evidence report</h3>
+      <p class="mt-2 max-w-measure text-body text-ink-secondary">
+        In our run Copilot fetched both series again, with four Confirm cards, then wrote eleven numbered sections under a draft title.
+      </p>
+      <ol class="mt-3 grid gap-x-8 gap-y-1.5 text-meta text-ink-secondary sm:grid-cols-2">
+        {REPORT.sections.map((part, i) => (
+          <li class="grid grid-cols-[1.5rem_1fr]"><span class="tnum text-ink-muted">{i + 1}.</span><span>{part}</span></li>
+        ))}
+      </ol>
+
+      <h3 class="mt-8 font-display text-title font-semibold text-ink-primary">The fact-check</h3>
+      <p class="mt-2 max-w-measure text-body text-ink-secondary">“{FACT_CHECK.claim}”</p>
+      <div class="mt-3 overflow-x-auto rounded-2xl border border-hairline" role="region" aria-label="The fact-check, claim by claim" tabindex="0">
+        <table class="w-full text-left text-meta">
+          <thead class="bg-surface-2 text-label font-semibold uppercase tracking-[0.06em] text-ink-muted">
+            <tr><th class="px-4 py-2">Claim</th><th class="px-4 py-2">UN value</th><th class="px-4 py-2">Verdict</th><th class="px-4 py-2">Suggested wording</th></tr>
+          </thead>
+          <tbody class="align-top text-ink-secondary">
+            {FACT_CHECK.rows.map((r) => (
+              <tr class="border-t border-hairline">
+                <td class="px-4 py-2.5">“{r.claim}”</td>
+                <td class="whitespace-nowrap px-4 py-2.5 tnum text-ink-primary">{r.value} <span class="text-ink-muted">({r.year})</span></td>
+                <td class="px-4 py-2.5 font-semibold text-ink-primary">{r.verdict}</td>
+                <td class="px-4 py-2.5">{r.wording}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-3 max-w-measure text-meta text-ink-secondary">
+        It added one point of care: the target of fewer than 70 deaths is a global one, so the precise line is that Kenya has not reached the global benchmark.
+      </p>
+
+      {STATUS.length > 0 && (
+        <>
+          <h3 class="mt-8 font-display text-title font-semibold text-ink-primary">The status checks</h3>
+          <p class="mt-2 max-w-measure text-body text-ink-secondary">{RUN.statusLead}</p>
+          <div class="mt-3 overflow-x-auto rounded-2xl border border-hairline" role="region" aria-label="Kenya: status since 2015 by the UNSD method" tabindex="0">
+            <table class="w-full text-left text-meta">
+              <thead class="bg-surface-2 text-label font-semibold uppercase tracking-[0.06em] text-ink-muted">
+                <tr>
+                  <th class="px-4 py-2">Indicator</th><th class="px-4 py-2 text-right">2015</th>
+                  <th class="px-4 py-2 text-right">Latest</th><th class="px-4 py-2">The arithmetic</th>
+                  <th class="px-4 py-2">Status (UNSD method)</th>
+                </tr>
+              </thead>
+              <tbody class="text-ink-secondary">
+                {STATUS.map((r) => (
+                  <tr class="border-t border-hairline">
+                    <td class="px-4 py-2.5"><span class="tnum text-ink-primary">{r.sdg}</span> {r.indicator}</td>
+                    <td class="whitespace-nowrap px-4 py-2.5 text-right tnum">{r.baseline}</td>
+                    <td class="whitespace-nowrap px-4 py-2.5 text-right tnum">{r.latest} <span class="text-ink-muted">({r.latestYear})</span></td>
+                    <td class="px-4 py-2.5 tnum">{r.arithmetic}</td>
+                    <td class="px-4 py-2.5 font-semibold text-ink-primary">{r.status}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+      <p class="mt-3 text-meta text-ink-muted">{RUN.source}</p>
+      <ul class="mt-5 grid gap-3 md:grid-cols-2">
+        {RUN.notes.map((n) => (
+          <li class="rounded-2xl bg-surface-2 p-5 text-meta leading-relaxed text-ink-secondary"><strong class="block text-body font-semibold text-ink-primary">{n.title}</strong>{n.body}</li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="yours">
+      <h2 id="yours" class="font-display text-h2 font-semibold text-ink-primary">Make it yours</h2>
+      <p class="mt-2 max-w-measure text-body text-ink-secondary">The skills are plain text. Change them and the agent changes; there is nothing else to edit.</p>
+      <ul class="mt-5 grid gap-3 md:grid-cols-2">
+        <li class="rounded-2xl border border-hairline bg-surface-1 p-5"><strong class="block text-body font-semibold text-ink-primary">Your indicators</strong><span class="mt-1.5 block text-meta leading-relaxed text-ink-muted">Replace rows in un-country-brief’s table, for example a gender set or a climate set. Ask the UN Data Commons agent for each series id first (“Which series measures … for Kenya? Give me its id”), and keep to six: that is about as many calls as one reply holds.</span></li>
+        <li class="rounded-2xl border border-hairline bg-surface-1 p-5"><strong class="block text-body font-semibold text-ink-primary">Your own hypothesis</strong><span class="mt-1.5 block text-meta leading-relaxed text-ink-muted">Name two indicators from the table in un-hypothesis-report and a region, for example “Is the adolescent birth rate lower in Asian countries where more girls complete lower secondary school?” For an indicator not in the table, ask the UN Data Commons agent for its series id, then add a row.</span></li>
+        <li class="rounded-2xl border border-hairline bg-surface-1 p-5"><strong class="block text-body font-semibold text-ink-primary">Your house style</strong><span class="mt-1.5 block text-meta leading-relaxed text-ink-muted">Section 4 of un-country-brief and section 2 of un-hypothesis-report set lengths, parts and register. Add your office’s rules: how a Resident Coordinator’s remarks open, which words your editors strike, how footnotes look.</span></li>
+        <li class="rounded-2xl border border-hairline bg-surface-1 p-5"><strong class="block text-body font-semibold text-ink-primary">More skills, one each</strong><span class="mt-1.5 block text-meta leading-relaxed text-ink-muted">Upload more under <em>Agents &amp; Skills</em>: the kit’s <a class="link" href={`${REPO}/skills`} target="_blank" rel="noreferrer noopener">quality-control, gaps and briefing skills</a> work here too. Copilot picks the one that fits the request.</span></li>
+        <li class="rounded-2xl border border-hairline bg-surface-1 p-5"><strong class="block text-body font-semibold text-ink-primary">Share it</strong><span class="mt-1.5 block text-meta leading-relaxed text-ink-muted"><em>Agents</em> › <em>…</em> › <em>Share agent</em>, then add names. Colleagues also need the UN Data Commons agent (step 1); share that one too.</span></li>
+      </ul>
+      {SKILLS.map((k) => (
+        <details class="mt-3 rounded-2xl border border-hairline bg-surface-1 first-of-type:mt-5">
+          <summary class="cursor-pointer px-5 py-4 text-body font-semibold text-ink-primary">Read {k.name} <span class="font-normal text-ink-muted">({k.text.split('\n').length} lines)</span></summary>
+          <pre tabindex="0" class="max-h-[32rem] overflow-auto whitespace-pre-wrap border-t border-hairline bg-code px-5 py-4 font-mono text-meta leading-relaxed text-ink-primary focus-visible:outline-offset-[-2px]"><code>{k.text}</code></pre>
+        </details>
+      ))}
+    </section>
+
+    <section aria-labelledby="know" class="rounded-3xl bg-surface-2 p-6 sm:p-8">
+      <h2 id="know" class="font-display text-h2 font-semibold text-ink-primary">What to know before you rely on it</h2>
+      <ul class="mt-4 grid gap-x-10 gap-y-3 text-body text-ink-secondary md:grid-cols-2">
+        <li><strong class="font-semibold text-ink-primary">A Confirm card for every call.</strong> Six for a brief, two for a hypothesis test, sometimes one more when Copilot asks twice. It cannot be switched off, and it is also your record of what was fetched.</li>
+        <li><strong class="font-semibold text-ink-primary">About six calls per reply.</strong> That is why the brief has six indicators and adds more on request. Ask for much more in one go and the reply can come back empty.</li>
+        <li><strong class="font-semibold text-ink-primary">Spell out what matters.</strong> Your agent passes requests to the UN Data Commons agent in its own words, and a year can get lost on the way. When a value must be for 2015, the prompt says <code class="font-mono text-meta">date "2015"</code>, as the suggested prompt does. Check the Confirm card: it shows the date.</li>
+        <li><strong class="font-semibold text-ink-primary">Long tables come back short.</strong> The UN Data Commons agent summarises long tables when it passes them back: asked for 54 rows, it sent three. That is why the test runs in its Python, on every row, and only the results come back.</li>
+        <li><strong class="font-semibold text-ink-primary">Charts in Python, not HTML.</strong> A chart written in HTML or JavaScript shows up in Copilot as code. The skill asks for Python, which Copilot shows as a chart.</li>
+        <li><strong class="font-semibold text-ink-primary">History one indicator at a time.</strong> A 2015 value is one more call per indicator. One or two indicators a reply works; all six at once did not.</li>
+        <li><strong class="font-semibold text-ink-primary">Status is a calculation, not a verdict.</strong> Copilot applies the UNSD method to these series. The official SDG Report uses its own series and targets, and can differ.</li>
+        <li><strong class="font-semibold text-ink-primary">Years differ between indicators.</strong> A 2022 poverty figure and a 2026 parliament figure in one table is normal. The brief says so; keep it in.</li>
+        <li><strong class="font-semibold text-ink-primary">A new name takes a while.</strong> After you rename an agent or change its starters, the chat page can show the old ones for an hour or more. The instructions and skills take effect at once.</li>
+        <li><strong class="font-semibold text-ink-primary">When Copilot is busy.</strong> “We’re temporarily unable to respond to this volume of requests” means wait a few minutes and ask again. Rehearse the day before a live demonstration.</li>
+        <li><strong class="font-semibold text-ink-primary">The assistant drafts; you sign.</strong> Use the number check, read the Confirm cards, and clear the text as you would a colleague’s draft. A test across countries shows an association, not a cause. Public data only: keep confidential material out of the chat.</li>
+      </ul>
+    </section>
+
+    <p class="text-meta text-ink-muted">
+      Everything here is in the <a class="link" href={REPO} target="_blank" rel="noreferrer noopener">starter kit</a>:
+      the two skills, the instructions, the UN Data Commons agent, and four more skills. Unofficial; not a UN product. The data
+      belongs to the agencies that publish it.
+    </p>
+  </article>
+</GuideLayout>
+
+<script>
+  import { announce } from '../../scripts/announce';
+
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => {
+    const label = button.textContent;
+    button.addEventListener('click', async () => {
+      const holder = button.closest('.copy-block, li, dd');
+      const text = holder?.querySelector('[data-copy-source]')?.textContent ?? '';
+      try {
+        await navigator.clipboard.writeText(text);
+        button.textContent = 'Copied';
+        announce('Copied.');
+      } catch {
+        button.textContent = 'Select and copy';
+      }
+      window.setTimeout(() => (button.textContent = label), 1600);
+    });
+  });
+</script>
