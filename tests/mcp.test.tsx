@@ -7,12 +7,12 @@ import { ENDPOINTS } from '../src/lib/undc/config';
  * The MCP page, which is mostly claims about a server that can change.
  *
  * Everything here was verified by calling the live server, most recently on
- * 20 September 2026. Three of those claims are the ones a reader will act on
+ * 28 October 2026. Three of those claims are the ones a reader will act on
  * and be hurt by if they rot, so they are pinned:
  *
  *  - which tools actually work (five of six), and the place-argument rule:
- *    a plain name resolves, a dcid falls through to a disabled geocoder and
- *    answers 500;
+ *    a plain name resolves, a dcid fails with "no place found matching name"
+ *    (a 500 on 20 September, a 404 by 28 October);
  *  - the Accept header, without which every request is a 406;
  *  - that a wrong dcid returns success with an empty data object rather than an
  *    error, which is the failure mode that makes an assistant confabulate.
@@ -20,7 +20,8 @@ import { ENDPOINTS } from '../src/lib/undc/config';
  * The page previously claimed places always 500s and that search_child_indicators
  * was unreachable. Both were wrong — plain names work on both search tools — and
  * the regression test below exists so that wording cannot come back without
- * someone re-running the calls.
+ * someone re-running the calls. The paste-ready steering block kept the old
+ * wording, pinned by its own test, until 28 October.
  */
 const html = renderToStaticMarkup(
   <Connect />,
@@ -68,14 +69,13 @@ describe('the tool reference is honest about what works', () => {
   it('marks the one that cannot be used on this deployment', () => {
     // Rendered once: get_multi_entity_observations is the only dead tool here.
     // search_child_indicators was marked broken until 20 September 2026, when
-    // calling it with plain place names turned out to work; see the geocoder test.
+    // calling it with plain place names turned out to work; see the place-name test.
     expect(html.match(/No data here/g)?.length).toBe(1);
     expect(html).toContain('Five tools, not six');
   });
 
-  it('explains the geocoder failure and gives the way around it', () => {
-    expect(html).toContain('500');
-    expect(html.toLowerCase()).toContain('geocoder');
+  it('explains the place-name failure and gives the way around it', () => {
+    expect(html).toContain('no place found matching name');
     // The rule is the part that makes the trap actionable, and it is the
     // inverse of the REST rule: a name works where a dcid does not.
     expect(html).toContain('country/KEN');
@@ -88,7 +88,9 @@ describe('the tool reference is honest about what works', () => {
     // plain names work on both search tools.
     expect(html).not.toContain('Four tools, not six');
     expect(html).not.toMatch(/drop the optional places argument/i);
-    expect(html).not.toMatch(/unreachable here/i);
+    expect(html).not.toMatch(/unreachable/i);
+    expect(html).not.toContain('WITHOUT the &quot;places&quot; argument');
+    expect(html).not.toContain('Never call search_child_indicators');
   });
 });
 
@@ -110,8 +112,10 @@ describe('the traps that cost real time', () => {
 
 describe('steering instructions', () => {
   it('ships a paste-ready block rather than only describing the problem', () => {
-    expect(html).toContain('WITHOUT the &quot;places&quot; argument');
-    expect(html).toContain('Never call search_child_indicators');
+    const block = html.split('paste into your project instructions')[1] ?? '';
+    expect(block).toContain('as plain English names');
+    expect(block).toContain('never as dcids');
+    expect(block).toContain('get_multi_entity_observations has no data');
   });
 });
 

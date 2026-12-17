@@ -233,32 +233,32 @@ curl -s -G \\
             'Returns `{"entities":[{"node":"Kenya","candidates":[{"dcid":"country/KEN"}]}]}`. ISO codes work too — `KEN` resolves to the same thing — and `<-wikidataId->dcid` takes `Q114`.',
             'The `property` expression must have two parts, an incoming and an outgoing arc. A one-part expression like `->dcid` returns 400 with a message that says so.',
             'Read `candidates` as a list, not a value. `Georgia` returns three, and `geoId/13` — the US state — ranks *above* `country/GEO`. Same default-to-America bias the search box has.',
-            'A 500 here means "not in the index", not "server broken": a miss falls through to a geocoder that is disabled on this deployment. One typo — `Kenyaa` — answers 500, and so does passing a dcid instead of a name.',
-            'One unresolvable name fails the whole batch, so resolve names one at a time if any of them are user-supplied.',
+            'It forgives typos, which cuts both ways: `Kenyaa` comes back as `country/KEN` and `Ethiopa` as `country/ETH`, with nothing in the response to say a guess was made. Check the match before you use it.',
+            'A name it cannot place comes back with no `candidates` key at all and HTTP 200 — and so does a dcid passed in by mistake. Test for the key, not for an error. One miss does not fail the batch; the other names still resolve.',
           ]}
         />
       </Section>
 
-      <Section title="Recipe 7 — Page past the first 500 results">
+      <Section title="Recipe 7 — Page past the first 25,000 results">
         <Recipe
           when="Any time you walk the graph to find out how much of something exists. This is the quietest wrong answer in the API."
-          code={`# page 1 — returns 500 nodes and a nextToken
-curl -s -G \\
+          code={`# page 1 — 25,000 nodes and a nextToken, about 2.7 MB, so keep it in a file
+curl -s -G -o page1.json \\
   'https://unsd-datacommons.gcp.un-icc.cloud/core/api/v2/node' \\
-  --data-urlencode 'nodes=africa' \\
+  --data-urlencode 'nodes=Earth' \\
   --data-urlencode 'property=<-containedInPlace'
 
 # page 2 — hand the token straight back
-curl -s -G \\
+curl -s -G -o page2.json \\
   'https://unsd-datacommons.gcp.un-icc.cloud/core/api/v2/node' \\
-  --data-urlencode 'nodes=africa' \\
+  --data-urlencode 'nodes=Earth' \\
   --data-urlencode 'property=<-containedInPlace' \\
-  --data-urlencode 'nextToken=PASTE_THE_TOKEN_HERE'`}
+  --data-urlencode "nextToken=$(jq -r .nextToken page1.json)"`}
           notes={[
-            'A node query is capped at 500 results. There is no error, no warning and no total — just a `nextToken` at the top level of the response that nothing obliges you to read.',
-            'Everything inside Africa is 2,739 nodes across 6 pages. Stop at page one and you have 500, which is not a sample of anything: it is whatever the index returned first.',
+            'A node query is capped at 25,000 results a page. There is no error, no warning and no total — just a `nextToken` at the top level of the response that nothing obliges you to read.',
+            'Everything inside Earth is 67,250 nodes across 3 pages. Stop at page one and you have 25,000, which is not a sample of anything: it is whatever the index returned first.',
             'Loop until `nextToken` is absent. That absence is the only end-of-results signal you get.',
-            'Some walks are much larger than they look. `nodes=Earth` with the same property was still returning full pages after 12 requests, so bound the loop and hold the result rather than paging interactively.',
+            'Do not hard-code the page size: it has changed. On 20 September 2026 it was 500, and everything inside Africa took 6 pages; on 28 October the same 2,739 nodes came back in one. A loop that reads the token is right either way.',
             'The observation endpoints are not capped this way — a containment query like Recipe 2 returns every country in one response. It is the *node* walk that truncates.',
           ]}
         />

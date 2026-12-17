@@ -10,6 +10,10 @@ import { Cookbook } from '../src/routes/Cookbook';
  * number a reader will act on, and each describes a call that *succeeds* while
  * being wrong — which is precisely the kind of claim that rots without anyone
  * noticing, because nothing errors.
+ *
+ * Two of them did rot. Re-checked on 28 October 2026: the node page had grown
+ * from 500 to 25,000, and resolve had stopped answering 500 to a miss and
+ * started forgiving typos. The trip-ups had not moved.
  */
 const html = renderToStaticMarkup(
   <Cookbook />,
@@ -30,17 +34,26 @@ describe('recipe 6 — name to dcid', () => {
     expect(html).toContain('country/GEO');
   });
 
-  it('explains that a 500 here means not-found', () => {
-    expect(html).toContain('Kenyaa');
-    expect(html.toLowerCase()).toContain('geocoder');
+  it('says a typo is guessed and a miss is an empty entry, not an error', () => {
+    expect(text).toContain('Kenyaa comes back as country/KEN');
+    expect(text).toMatch(/no candidates key/i);
+    // Both were true on 20 September and false by 28 October.
+    expect(text).not.toMatch(/Kenyaa — answers 500/);
+    expect(text).not.toMatch(/fails the whole batch/i);
   });
 });
 
 describe('recipe 7 — pagination', () => {
   it('names the cap, the token and the real total', () => {
     expect(html).toContain('nextToken');
-    expect(html).toContain('500');
-    // Africa is the worked example: 2,739 nodes across 6 pages.
+    expect(html).toContain('25,000');
+    // Earth is the worked example: 67,250 nodes across 3 pages.
+    expect(html).toContain('67,250');
+    expect(text).not.toMatch(/capped at 500/i);
+  });
+
+  it('warns that the page size has changed, so it must not be hard-coded', () => {
+    expect(text).toMatch(/do not hard-code the page size/i);
     expect(html).toContain('2,739');
   });
 

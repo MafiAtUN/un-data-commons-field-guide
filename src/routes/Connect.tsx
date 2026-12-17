@@ -9,7 +9,7 @@ const MCP_ENDPOINT = 'https://unsd-datacommons.gcp.un-icc.cloud/mcp';
 /**
  * The MCP surface, exercised rather than described.
  *
- * Re-verified against the live server on 20 September 2026 by calling every
+ * Re-verified against the live server on 28 October 2026 by calling every
  * tool: `initialize` reports "DC MCP Server" v1.3.0, `tools/list` returns six
  * tools, `resources/list` returns six entries (three SKILL.md playbooks and
  * three manifests). Every request and response quoted below is a real one,
@@ -17,8 +17,8 @@ const MCP_ENDPOINT = 'https://unsd-datacommons.gcp.un-icc.cloud/mcp';
  *
  * Three things that only turn up by calling it, and that all cost real time:
  * the `Accept` header is mandatory and a missing one is a 406; a place argument
- * must be a plain name, because a dcid misses the name index and falls through
- * to a disabled geocoder that answers 500; and a guessed variable dcid returns
+ * must be a plain name, because a dcid fails with "no place found matching
+ * name" (a 404 now, a 500 on 20 September); and a guessed variable dcid returns
  * success with an empty `data` object rather than an error, which is the single
  * most dangerous response an LLM can be handed.
  */
@@ -326,13 +326,13 @@ claude mcp list`}
               tool: 'search_indicators',
               what: 'Find statistical variables matching a natural-language query. The discovery step, and the one the server insists you do first.',
               args: `{"query":"maternal mortality","per_search_limit":10,"include_topics":false}`,
-              note: 'Search one concept at a time — the playbook is explicit that "health and unemployment" confuses the index. The optional places argument works, but only with plain names: places: ["Kenya"] succeeds where places: ["country/KEN"] returns 500 (trap 3).',
+              note: 'Search one concept at a time — the playbook is explicit that "health and unemployment" confuses the index. The optional places argument works, but only with plain names: places: ["Kenya"] succeeds where places: ["country/KEN"] fails (trap 3).',
             },
             {
               tool: 'search_child_indicators',
               what: 'The same, for variables available at the child-place level inside a parent — the sub-national equivalent.',
               args: `{"query":"population","parent_place":"Africa","sample_child_places":["Kenya","Ethiopia"]}`,
-              note: 'Reachable, but only by name. sample_child_places must hold plain names — one dcid anywhere in that list returns 500. parent_place is relaxed and takes either "Africa" or africa. Note also that child_place_type is not a parameter here, unlike get_child_observations; passing it fails validation.',
+              note: 'Reachable, but only by name. sample_child_places must hold plain names — one dcid anywhere in that list fails the call. parent_place is relaxed and takes either "Africa" or africa. Note also that child_place_type is not a parameter here, unlike get_child_observations; passing it fails validation.',
             },
             {
               tool: 'get_variable_metadata',
@@ -487,7 +487,7 @@ claude mcp list`}
             },
             {
               title: 'A place argument must be a name, never a dcid',
-              body: 'The search tools look a place up in a name index first, and a miss falls through to a geocoder — a Google Maps legacy API that is not enabled on this project. So a value the index does not recognise comes back as HTTP 500 rather than as an empty result — a server error standing in for "no match". Plain names work: places: ["Kenya"] and sample_child_places: ["Kenya","Ethiopia"] both return SUCCESS. Dcids do not: country/KEN and wikidataId/Q114 both 500, and a single dcid anywhere in the list fails the whole call. This inverts the rule the REST surface teaches, where the dcid is always the safe form. The same fallback sits behind /core/api/v2/resolve, where one typo — Kenyaa — also answers 500 instead of returning no candidates.',
+              body: 'The search tools look places up by name. Plain names work: places: ["Kenya"] and sample_child_places: ["Kenya","Ethiopia"] both return SUCCESS. Dcids do not: country/KEN and wikidataId/Q114 both fail with "no place found matching name", and a single dcid anywhere in the list fails the whole call. So does a typo — Kenyaa — which the REST resolver would have forgiven. This inverts the rule the REST surface teaches, where the dcid is always the safe form. On 20 September these failures came back as HTTP 500, which looked like a broken server; by 28 October they were a 404 that says what went wrong. The rule itself has not moved.',
             },
             {
               title: 'A line break in the body returns 403',
@@ -511,16 +511,16 @@ claude mcp list`}
 
       <Section
         title="Steer it around the broken paths"
-        lead="The server's own instructions push a model towards the two tools that do not work here. One paragraph in your project instructions fixes it permanently."
+        lead="The server's own playbooks now tell a model to search by place name, which is right. They still send it to the one tool with nothing behind it here, and say nothing about an empty success. One paragraph in your project instructions covers both."
       >
         <div className="grid gap-4 lg:grid-cols-2">
           <div className="space-y-3 text-[0.86rem] leading-relaxed text-ink-secondary">
             <p>
               This is worth doing rather than repeating yourself. The playbook tells the
-              model that a question about “countries in Africa” <em>must</em> route to{' '}
-              <code className="text-volt">search_child_indicators</code>, and that searches
-              should be scoped to places to verify coverage. Both instructions lead straight
-              into the 500.
+              model that a variable with two entity properties — donor and recipient,
+              exporter and importer — <em>must</em> go to{' '}
+              <code className="text-volt">get_multi_entity_observations</code>. On this
+              deployment that leads straight into a 500.
             </p>
             <p>
               Left alone, a model that hits it will usually retry, fail again, and then
@@ -531,20 +531,17 @@ claude mcp list`}
               Put it wherever your client keeps standing instructions:{' '}
               <code className="text-volt">CLAUDE.md</code> for Claude Code, project
               instructions in Claude Desktop, a rules file in Cursor or VS Code. It costs
-              nothing per turn and it converts two dead ends into two working routes.
+              nothing per turn.
             </p>
           </div>
           <CodeBlock
             label="paste into your project instructions"
             code={`When using the un-data MCP server:
 
-- Call search_indicators WITHOUT the "places" argument.
-  Passing places returns HTTP 500 on this deployment.
-- Never call search_child_indicators. It is unreachable
-  here — both of its place arguments are required and both
-  fail. For anything across a region, use search_indicators
-  (no places) to get the variable, then get_child_observations
-  with parent_place_dcid and child_place_type.
+- Pass places to search_indicators and
+  search_child_indicators as plain English names
+  ("Kenya"), never as dcids ("country/KEN"). One dcid
+  fails the whole call.
 - get_multi_entity_observations has no data on this
   deployment. Do not attempt bilateral flows, trade or
   aid-corridor questions with it.
@@ -653,7 +650,7 @@ mcp '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_observa
           <Takeaway>
             <strong className="text-ink-primary">Five tools, not six — and name your places.</strong>{' '}
             <code>get_multi_entity_observations</code> has no data behind it. The other five
-            work, but the two search tools take place <em>names</em> and answer 500 to a dcid,
+            work, but the two search tools take place <em>names</em> and reject a dcid,
             which is the opposite of the rule everywhere else. Knowing that now is cheaper
             than discovering it mid-conversation with a colleague watching.
           </Takeaway>

@@ -86,30 +86,32 @@ newlines, `curl --data-binary @body.json` is not; `requests.post(url, json=paylo
 
 ## The finding that is easiest to miss
 
-Every graph walk is capped at **500 results**. No error, no warning, no total — just a
-`nextToken` at the top of the response that nothing obliges you to read.
+Every graph walk is capped at **25,000 results** a page. No error, no warning, no total —
+just a `nextToken` at the top of the response that nothing obliges you to read.
 
 ```
-GET /core/api/v2/node?nodes=africa&property=<-containedInPlace
-→ 500 nodes + a nextToken        ← looks complete, and is not
-→ follow the token: 2,739 nodes across 6 pages
+GET /core/api/v2/node?nodes=Earth&property=<-containedInPlace
+→ 25,000 nodes + a nextToken     ← looks complete, and is not
+→ follow the token: 67,250 nodes across 3 pages
 ```
 
-Stop at page one and you have 500 of 2,739 — not a sample of anything, just whatever the
-index returned first. Recipe 7 in the cookbook walks the loop; the token's absence is the
-only end-of-results signal there is. Observation queries are *not* capped this way, so a
-containment expression still returns every country in one response.
+Stop at page one and you have 25,000 of 67,250 — not a sample of anything, just whatever
+the index returned first. Recipe 7 in the cookbook walks the loop; the token's absence is
+the only end-of-results signal there is. Do not hard-code the page size either: on
+20 September 2026 it was 500 and everything inside Africa took 6 pages, and by 28 October
+the same 2,739 nodes came back in one. Observation queries are *not* capped this way, so
+a containment expression still returns every country in one response.
 
 Two more behave the same way — succeeding while returning something other than what they
 appear to:
 
 - **A place argument on the MCP search tools must be a plain name.** `"Kenya"` resolves;
-  `country/KEN` and `wikidataId/Q114` answer **500**, and one dcid anywhere in a list fails
-  the whole call. The tools check a name index first, and a miss falls through to a
-  geocoder that is disabled on this deployment — so a 500 stands in for "no match". This
-  inverts the rule the REST surface teaches, where the dcid is always the safe form. The
-  same fallback sits behind `/core/api/v2/resolve`, where the single typo `Kenyaa` also
-  answers 500 instead of returning no candidates.
+  `country/KEN` and `wikidataId/Q114` fail with "no place found matching name", and one
+  dcid anywhere in a list fails the whole call. This inverts the rule the REST surface
+  teaches, where the dcid is always the safe form. The failure was an HTTP 500 on
+  20 September and a 404 by 28 October; the rule did not change. `/core/api/v2/resolve`
+  went the other way and now forgives typos: `Kenyaa` comes back as `country/KEN`, with
+  nothing to say it was a guess.
 - **The same indicator under two agencies is one source, not two.** Maternal mortality is
   published as `undata/sdg/SH_STA_MORT.SEX--F` and as `undata/unicef/MNCH_MMR.SEX--F`, with
   different provenance URLs. Across all 195 countries the coverage, the years and the
@@ -320,7 +322,7 @@ tests/snapshots.test.ts       the script ↔ app key contract, checked across ru
 tests/content.test.ts         every curated indicator and preset country actually exists
 tests/export.test.ts          CSV quoting and provenance; citations name the agency first
 tests/curl-samples.test.ts    no line break in any POST body on the site; that is a 403
-tests/cookbook.test.tsx       the REST claims: the 500-result cap, resolve, the two lying queries
+tests/cookbook.test.tsx       the REST claims: the page cap, resolve, the two lying queries
 tests/mcp.test.tsx            which MCP tools work, and that the old wrong wording cannot return
 tests/recipes.test.ts         every generator × shape emits runnable code with nothing undefined
 tests/scenarios.test.tsx      the worked scenarios and their discovery trails

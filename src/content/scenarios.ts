@@ -12,7 +12,7 @@
  *
  * Every number, response and dead end below was produced against the live
  * deployment on 19 September 2026, and the resolver steps were re-checked on
- * 20 September. The dead ends are kept deliberately: a discovery trail with the
+ * 20 September and 28 October. The dead ends are kept deliberately: a discovery trail with the
  * failures edited out teaches nobody how to search.
  *
  * Note that resolver *ranking* is the one thing here that moves: on 19 September
@@ -81,7 +81,7 @@ export const SCENARIOS: readonly Scenario[] = [
         call: `curl -s -X POST '${API}/api/explore/detect-and-fulfill?q=GDP%20per%20capita' \\
   -H 'Content-Type: application/json' -d '{}'`,
         result:
-          'Eleven variables. Today the one you want happens to be first — but nothing on the page tells you that, and the ten beneath it are a minefield: an annual growth rate rather than a level (WHO), gross national income rather than GDP and silently sliced to Sex=Male (UNDP), gross domestic product at current prices (UNIDO — a total, not a per-capita), the HDI itself, and real GDP per worker at PPP (ILO), which is per worker and not per head. A day earlier this same query put the right answer eighth. The resolver also silently committed to the United States, because the question named no place.',
+          'Fourteen variables. Today the one you want happens to be first — but nothing on the page tells you that, and the thirteen beneath it are a minefield: an annual growth rate rather than a level (WHO), gross national income rather than GDP, whole and then silently sliced by sex (UNDP), gross domestic product at current prices (UNIDO — a total, not a per-capita), the HDI itself, and real GDP per worker at PPP (ILO), which is per worker and not per head. A day earlier this same query put the right answer eighth. The resolver also silently committed to the United States, because the question named no place.',
         outcome: 'near-miss',
       },
       {
