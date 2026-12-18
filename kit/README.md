@@ -6,13 +6,13 @@ number, check them, handle gaps honestly, and turn them into charts and briefing
 
 | Folder | What it is | Where it goes |
 |---|---|---|
-| `instructions/un-data-rules.md` | The house rules: ten lines that change every answer | Your assistant's standing instructions |
-| `skills/` and `dist/*.zip` | Four skills: retrieval, quality control, gaps, briefing | Claude and ChatGPT (upload the zip); VS Code (`.github/skills/`) |
+| `instructions/un-data-rules.md` | The house rules: ten rules that change every answer | Your assistant's standing instructions |
+| `skills/` and `dist/*.zip` | Four skills for any assistant: retrieval, quality control, gaps, briefing | Claude and ChatGPT (upload the zip); VS Code (`.github/skills/`) |
 | `copilot-agent/` | A ready-made Copilot agent: the server, five tools, the house rules, starters | Microsoft 365 Copilot (Agents Toolkit) |
 | `copilot-builder/`, `skills/un-country-brief/` and `skills/un-hypothesis-report/` | A no-code Copilot agent for SDG country briefs, hypothesis tests, evidence reports and fact-checks: its instructions and the two skills it follows | Microsoft 365 Copilot (Agent Builder) |
 | `copilot-studio/agent.md` | The same agent built in Copilot Studio, where the tenant allows it | Microsoft 365 Copilot |
 | `vscode/` | `.vscode/mcp.json`, Copilot instructions and the skills | Any folder you open in VS Code |
-| `prompts/` | Every prompt from the five videos, numbered as on screen | Copy and paste |
+| `prompts/` | Every prompt from the six videos (12 to 17), numbered as on screen | Copy and paste |
 | `sample/uniss-girls.csv` | The running example's data, in the table layout the skills use | For practice |
 
 ## The server
@@ -106,6 +106,8 @@ chat.
 | `un-data-qc` | Audits a table or a draft and returns a QC log: numbers, years, sources, units, plausibility, coverage |
 | `un-data-gaps` | Finds the most recent value, fills gaps only when asked and labels them, tests whether filling changes the answer, writes data notes |
 | `un-briefing` | Charts with findings as titles and source lines, and notes where every number has its year and footnote and is checked |
+| `un-country-brief` | Copilot Agent Builder only: an SDG country brief with the latest value, year and source of six headline indicators, progress since 2015 by the UNSD method, and talking points drawn only from those figures |
+| `un-hypothesis-report` | Copilot Agent Builder only: tests a hypothesis across every country of a region, computes the statistics in Python, writes an evidence report, and fact-checks a sentence or a draft |
 
 ## Ground rules
 

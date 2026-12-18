@@ -22,13 +22,14 @@ transcript that follows playback, and the exact query or code to try. Twenty-thr
 | **Find it on data.un.org** | Anyone who needs a figure for a report. No code. | 10 |
 | **Analyse it in Python** | Anyone who can open a notebook, including Colab with nothing to install. | 6 |
 | **Present it in the tools you use** | Whoever makes the chart, the slide or the first draft: Excel, Flourish, PowerPoint, Copilot, R. | 5 |
-| **Automate it** | Developers, and anyone connecting an AI assistant: the REST API and MCP. | 3 |
+| **Automate it** | Developers, and anyone connecting an AI assistant: the REST API and MCP. | 2 |
 
 The header has four sections: **Courses**, **Videos** (every video, filtered by course or tool and
 searchable by what is said in them), **undata** (install, Colab, a cheat sheet, the Claude
-connector and twelve use cases) and **Guides** (the reference behind the videos, the worked cases
-and four live tools). One search, on ⌘K or `/`, covers every page and every transcript; a match
-inside a video opens the lesson at the moment the words are said.
+connector and twelve use cases) and **Guides** (the reference behind the videos, the worked cases,
+four live tools, and a click-by-click guide to a UN data agent in Microsoft 365 Copilot). One
+search, on ⌘K or `/`, covers every page and every transcript; a match inside a video opens the
+lesson at the moment the words are said.
 
 A lesson page has six parts, in this order: the video, its chapters, *Try it yourself*, the
 transcript, the course list, and the way on. Progress (where you stopped, what you finished) is
@@ -36,6 +37,20 @@ kept in the browser and nowhere else, and shows on the home page, the course pag
 
 Every address from the previous version of the site still works: each one is a small page that
 forwards to where the content lives now, keeping any `#section`.
+
+## The starter kit
+
+[`kit/`](kit/README.md) holds everything shown in the video series *UN data with AI assistants*
+(videos 12 to 17), ready to copy into Claude, ChatGPT or Copilot: ten house rules for an
+assistant's standing instructions, six skills as upload zips, a Microsoft 365 Copilot agent for the
+Agents Toolkit, the instructions for a no-code one in Agent Builder, a VS Code setup, and every
+prompt from the videos. [`kit/README.md`](kit/README.md) says where each piece goes and how to
+connect each assistant to the UN Data Commons MCP server.
+
+The two skills the Copilot guide uses, `un-country-brief` and `un-hypothesis-report`, are also
+served by the site from `public/kit/`. `python3 kit/build.py` rebuilds every zip after a skill is
+edited and copies those two there, and `tests/copilot.test.ts` fails if a served zip no longer
+matches its skill file.
 
 ## The finding that started it
 
@@ -160,6 +175,7 @@ npm run verify       # lint + typecheck + unit tests + build + checks on the bui
 npm run snapshots    # re-record the offline fallback from data.un.org
 npm run countries    # re-bake the country picker list from the platform
 npm run posters      # re-render the data.un.org title cards (needs Playwright)
+python3 kit/build.py # rebuild the kit's skill zips after editing a skill
 ```
 
 Node 22.23 or newer (CI uses 24). No environment variables are needed; `.env.example` documents the
@@ -293,7 +309,8 @@ src/
 ├── content/
 │   ├── lessons/       one JSON file per lesson, checked by content.config.ts
 │   ├── courses.ts     the four courses
-│   └── guides.ts      the reference pages and tools, for the index pages
+│   ├── guides.ts      the reference pages and tools, for the index pages
+│   └── copilot.ts     what the Copilot agent returned, as the guide shows it
 ├── layouts/           the page shell (head, header, footer, search) and the guide shell
 ├── components/
 │   ├── site/          header, footer, search dialog
@@ -304,13 +321,15 @@ src/
 ├── scripts/           the player and the progress store (plain TypeScript)
 ├── lib/undc/          the platform: config, typed client, dcid grammar, selectors
 └── data/              snapshot-data.json, the committed fallback
+public/kit/            the two Copilot skill zips the guide links to
+kit/                   the starter kit for the AI-assistant videos (see kit/README.md)
 scripts/               snapshot recorder, country list, title cards
 tests/                 unit tests (no network); tests/site/ checks the built site
 ```
 
 ## Tests
 
-188 unit tests across 17 files, with no network access, run against the committed payloads, and 8
+209 unit tests across 18 files, with no network access, run against the committed payloads, and 10
 checks on the built site.
 
 ```
@@ -331,6 +350,8 @@ tests/undata.test.tsx         the Python client claim, and where undata is offer
 tests/timeline.test.ts        the platform history entries
 tests/lessons.test.ts         the lesson files: 23, numbered without gaps, posters on disk
 tests/paths.test.ts           addresses, and every old address forwarding to a real page
+tests/copilot.test.ts         the Copilot guide: served zips match the skills, the hypothesis
+                              statistics recomputed from the 54 country values, the fact-check
 tests/site/built.test.ts      on dist/: unique titles and previews, nothing from YouTube or
                               Google before play, video data on every public lesson,
                               old addresses, and no broken internal link
